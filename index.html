@@ -56,6 +56,14 @@
 <script>
 (()=>{
   const KEY='njel-invoice-generator-v1';
+  const canvaHistory=[
+    {seedId:'canva-p1',number:'INV/JKT/AL-251016-01',date:'2025-10-16',category:'Canva: Silver Starter + Logo Design + Menu Packages',filename:'INVOICE_NJEL_Silver_Starter_October_2025',total:6800000,createdAt:'2025-10-16T00:00:00.000Z'},
+    {seedId:'canva-p2',number:'INV/JKT/AL-261804-01',date:'2026-04-18',category:'Canva: Silver Starter Social Media Packages',filename:'INVOICE_NJEL_Silver_Starter_April_2026',total:1500000,createdAt:'2026-04-18T00:00:00.000Z'},
+    {seedId:'canva-p3',number:'INV/JKT/AL-261118-01',date:'2026-11-18',category:'Canva: Video Recording + Camera + Editing',filename:'INVOICE_NJEL_Video_Production_November_2026',total:9000000,createdAt:'2026-11-18T00:00:00.000Z'},
+    {seedId:'canva-p4',number:'INV/JKT/AL-260711-01',date:'2026-11-07',category:'Canva: Production Neostrata',filename:'INVOICE_NJEL_Production_Neostrata_November_2026',total:2000000,createdAt:'2026-11-07T00:00:00.000Z'},
+    {seedId:'canva-p5',number:'INV/JKT/AL-262311-01',date:'2026-11-23',category:'Canva: Production Moka',filename:'INVOICE_NJEL_Production_Moka_November_2026',total:1000000,createdAt:'2026-11-23T00:00:00.000Z'},
+    {seedId:'canva-p6',number:'INV/JKT/AL-260711-01',date:'2026-11-07',category:'Canva: Production Mokq',filename:'INVOICE_NJEL_Production_Mokq_November_2026',total:2000000,createdAt:'2026-11-07T00:00:00.000Z'}
+  ];
   const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
   const defaults={senders:[{name:'NJEL',phone:'',address:''}],recipients:[{name:'Selamet',phone:'',address:''}],categories:{},history:[],signatureData:'',draft:{category:'',senderName:'NJEL',senderPhone:'',senderAddress:'',recipientName:'',recipientPhone:'',recipientAddress:'',payTo:'',terms:'',date:today(),items:[{description:'',price:'',qty:'1'}]}};
   let data;try{data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};data.draft={...defaults.draft,...(data.draft||{})};data.senders=data.senders?.length?data.senders:defaults.senders;data.recipients=data.recipients||[];data.categories=data.categories||{};data.history=data.history||[]}catch{data=structuredClone(defaults)}
@@ -63,6 +71,11 @@
   const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0).replace('IDR','Rp');
   const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const save=()=>{data.draft={...data.draft};localStorage.setItem(KEY,JSON.stringify(data));$('saveStatus').textContent='Tersimpan otomatis'};
+  if(!data.canvaHistoryImported){
+    const existing=new Set(data.history.map(h=>`${h.number}|${h.date}|${h.total}|${h.category}`));
+    for(const entry of canvaHistory){const key=`${entry.number}|${entry.date}|${entry.total}|${entry.category}`;if(!existing.has(key))data.history.push(entry)}
+    data.canvaHistoryImported=true;save();
+  }
   const displayDate=s=>{if(!s)return '';const d=new Date(s+'T00:00:00');return d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}).replace('.','')};
   const dateCode=s=>{const [y,m,d]=s.split('-');return y.slice(-2)+m+d};
   const invoiceNumber=(date=data.draft.date)=>{const seq=data.history.filter(h=>h.date===date).length+1;return `INV/JKT/AL-${dateCode(date)}-${String(seq).padStart(2,'0')}`};
